@@ -5,7 +5,7 @@ simply add the MIPS.jar as a library and include the necessary classes
 
 
 
-a basic example for a plugin with 4 System Calls would be 
+a basic example for a plugin that emulates a clock with only four SystemCalls would look like this
 
 ```java
 import org.parker.mips.PluginHandler.SystemCallPluginHandler.SystemCall;
@@ -81,6 +81,8 @@ and provide a internal path to the JSON file
 
 **NOTE:** each SYSTEM_CALL_NUMBER and SYSTEM_CALL_NAME Must be unique
 in the event there is a conflict ONLY the conflicting SystemCalls will not be loaded all others will
+all other information provided does not effect the system call in any way but is only to let the user 
+know how the system call effects the system. if this information is wrong only the user will be confused
 
 ```json
 [
@@ -145,6 +147,175 @@ in the event there is a conflict ONLY the conflicting SystemCalls will not be lo
 		"MEMORY_WRITTEN_TO": false
 	}
 ]
+```
+
+
+```java
+import javax.swing.Timer;
+import org.parker.mips.PluginHandler.SystemCallPluginHandler.SystemCallPluginFrame;
+
+
+public class ExampleFrame extends SystemCallPluginFrame {
+
+    public void opExampleFrame() {
+        if (!isVisible()) {
+            setVisible(true);
+        }
+    }
+
+    public ExampleFrame() {
+        initComponents();
+
+        Timer timer;
+        timer = new Timer(1000, (ae) -> {
+            if (this.isShowing()) {
+                jRadioButton1.setSelected(!jRadioButton1.isSelected());
+                jRadioButton2.setSelected(jRadioButton1.isSelected());
+            }
+        });
+        timer.start();
+
+    }
+
+    public int getHours() {
+        return hoursSlider.getValue();
+    }
+
+    public int getMins() {
+        return minsSlider.getValue();
+    }
+
+    public void setHours(int val) {
+        if (val > 99) {
+            return;
+        }
+        this.hoursLable.setText(val + "");
+    }
+
+    public void setMins(int val) {
+        if (val > 99) {
+            return;
+        }
+        this.minsLable.setText(val + "");
+    }
+
+                       
+    private void initComponents() {
+
+        jPanel2 = new javax.swing.JPanel();
+        hoursSlider = new javax.swing.JSlider();
+        minsSlider = new javax.swing.JSlider();
+        jPanel1 = new javax.swing.JPanel();
+        jRadioButton2 = new javax.swing.JRadioButton();
+        jRadioButton1 = new javax.swing.JRadioButton();
+        hoursLable = new javax.swing.JLabel();
+        minsLable = new javax.swing.JLabel();
+
+        setAlwaysOnTop(true);
+
+        hoursSlider.setMajorTickSpacing(1);
+        hoursSlider.setMaximum(12);
+        hoursSlider.setPaintLabels(true);
+        hoursSlider.setPaintTicks(true);
+        hoursSlider.setSnapToTicks(true);
+
+        minsSlider.setMajorTickSpacing(5);
+        minsSlider.setMaximum(60);
+        minsSlider.setPaintLabels(true);
+        minsSlider.setPaintTicks(true);
+
+        jRadioButton2.setEnabled(false);
+
+        jRadioButton1.setEnabled(false);
+        jRadioButton1.setFocusable(false);
+        jRadioButton1.setName(""); // NOI18N
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jRadioButton2, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jRadioButton1, javax.swing.GroupLayout.Alignment.TRAILING)))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(41, 41, 41)
+                .addComponent(jRadioButton1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jRadioButton2)
+                .addGap(41, 41, 41))
+        );
+
+        hoursLable.setFont(new java.awt.Font("Arial", 0, 150)); // NOI18N
+        hoursLable.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        hoursLable.setText("10");
+
+        minsLable.setFont(new java.awt.Font("Arial", 0, 150)); // NOI18N
+        minsLable.setText("10");
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(hoursSlider, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(minsSlider, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addComponent(hoursLable, javax.swing.GroupLayout.DEFAULT_SIZE, 213, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(minsLable, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(hoursLable, javax.swing.GroupLayout.DEFAULT_SIZE, 191, Short.MAX_VALUE)
+                    .addComponent(minsLable, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(hoursSlider, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(minsSlider, javax.swing.GroupLayout.PREFERRED_SIZE, 63, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        pack();
+    }                       
+
+                    
+    private javax.swing.JLabel hoursLable;
+    private javax.swing.JSlider hoursSlider;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JRadioButton jRadioButton1;
+    private javax.swing.JRadioButton jRadioButton2;
+    private javax.swing.JLabel minsLable;
+    private javax.swing.JSlider minsSlider;                 
+}
 ```
 
 
