@@ -3,12 +3,11 @@
 MIPS Virtual Processor and Compiler is a program that allows 
 
 ### Updating
-***
+**
 On launch MIPS will check if any new versions are available if there are you will get notified to update
 Updating can be done in program by going to Options -> Update this will download and replace the old JAR file
 and launch the new version.
 
-***
 
 ## System Call Plugins
 ***
