@@ -1,5 +1,3 @@
-# SystemCall Plugins
-
 All that is needed to write a plugin is the jar itself
 simply add the MIPS.jar as a library and include the necessary classes
 
