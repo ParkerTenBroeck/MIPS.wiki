@@ -119,6 +119,10 @@ know how the system call effects the system. if this information is wrong only t
 
 **NOTE:** required fields are name, version, main, author, description, and system_calls 
 
+**NOTE:** all fields are required for the each SystemCall although only the Name and SYSTEM_CALL_NUMBER are used and verified. 
+all other fields are not checked or verified and no errors or warnings will be thrown if these are incorrect. These only exist
+to show the user what the SystemCall modifies and uses
+
 
 ```yaml
 name: ExamplePlugin
