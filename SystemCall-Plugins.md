@@ -117,19 +117,23 @@ in the event there is a conflict ONLY the conflicting SystemCalls will not be lo
 all other information provided does not effect the system call in any way but is only to let the user 
 know how the system call effects the system. if this information is wrong only the user will be confused
 
-**NOTE:** required fields are name, version, main, author, description, and system_calls 
-
 **NOTE:** all fields are required for the each SystemCall although only the Name and SYSTEM_CALL_NUMBER are used and verified. 
 all other fields are not checked or verified and no errors or warnings will be thrown if these are incorrect. These only exist
 to show the user what the SystemCall modifies and uses
 
 
 ```yaml
+#required for all plugins
 name: ExamplePlugin
-version: 1.1
 main: examplesystemcallplugin.ExampleSystemCallPlugin
-authors: [Parker TenBroeck]
-description: This is an example pluign
+version: 1.1
+#not required for all plugins
+description: This is an example pluign.
+author: Parker TenBroeck
+authors: [Parker TenBroeck, Jim Williamson]
+website: https://github.com/ParkerTenBroeck/MIPS
+prefix: Example Plugin
+#required for SystemCall plugins
 system_calls:
     EXAMPLE_SET_HOURS: 
         SYSTEM_CALL_NUMBER: 200
