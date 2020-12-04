@@ -5,10 +5,16 @@ simply add the MIPS.jar as a library and include the necessary classes
 
 a basic example for a plugin that emulates a clock with only four SystemCalls would look like this
 
+**NOTE:** each system call should only be registered once and never changed.
+An error will be thrown if the same SystemCall is registered more than once
+
+**NOTE:** registering any GUI listeners (internal examples, general listeners or frame listeners) can be done although will not be shown until another plugin is loaded or unloaded. Due to this it is strongly recommended that registering GUI listeners is not done outside of the constructor or onLoad()  
+
 ```java
-import org.parker.mips.PluginHandler.SystemCallPluginHandler.SystemCall;
-import org.parker.mips.PluginHandler.SystemCallPluginHandler.SystemCallData;
-import org.parker.mips.PluginHandler.SystemCallPluginHandler.SystemCallPlugin;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import org.parker.mips.plugin.syscall.SystemCallPlugin;
+
 
 public class ExampleSystemCallPlugin extends SystemCallPlugin {
 
@@ -16,64 +22,93 @@ public class ExampleSystemCallPlugin extends SystemCallPlugin {
 
     public ExampleSystemCallPlugin() {
 
-        super(4, "Example_Plugin"); //initiates the plugin with 4 system calls with the name Example_Plugin
-
-        this.addFrameToGUI(exampleFrame); //this lets the user open the exampleFrame from the UI
-
-        SystemCallData[] scd = this.getSystemCallDataFromClass(this.getClass()); //loads the data stored in ExampleSystemCallPlugin
-
-        this.systemCalls[0] = new SystemCall(scd[0], "EXAMPLE_SET_HOURS", this) { //make sure that the name entered here and the name in ExampleSystemCallPlugin match this is for verification
+        registerSystemCall(new PRSystemCall("EXAMPLE_SET_HOURS") { //make sure that the name entered here and the name in ExampleSystemCallPlugin match this is for verification
             @Override
             public void handleSystemCall() {
                 exampleFrame.opExampleFrame();
                 exampleFrame.setHours(getRegister(4));
             }
-        };
-        this.systemCalls[1] = new SystemCall(scd[1], "EXAMPLE_SET_MINS", this) {
+        });
+        registerSystemCall(new PRSystemCall("EXAMPLE_SET_MINS") {
             @Override
             public void handleSystemCall() {
                 exampleFrame.opExampleFrame();
                 exampleFrame.setMins(getRegister(4));
             }
-        };
-        this.systemCalls[2] = new SystemCall(scd[2], "EXAMPLE_READ_HOURS", this) {
+        });
+        registerSystemCall(new PRSystemCall("EXAMPLE_READ_HOURS") {
             @Override
             public void handleSystemCall() {
                 exampleFrame.opExampleFrame();
                 setRegister(2, exampleFrame.getHours());
             }
-        };
-        this.systemCalls[3] = new SystemCall(scd[3], "EXAMPLE_READ_MINS", this) {
+        });
+        registerSystemCall(new PRSystemCall("EXAMPLE_READ_MINS") {
             @Override
             public void handleSystemCall() {
                 exampleFrame.opExampleFrame();
                 setRegister(2, exampleFrame.getMins());
             }
-        };
+        });
 
+        //
+        registerInternalExamples(new Node("Root",
+                new Node[]{
+                    new Node("Test 1 Folder",
+                            new Node[]{
+                                new Node("File 3", new ResourceActionLoader("exampleProgram1.asm")),
+                                new Node("File 4", new ResourceActionLoader("exampleProgram2.asm"))
+                            }),
+                    new Node("File 1", new ResourceActionLoader("exampleProgram1.asm")),
+                    new Node("File 2", new ResourceActionLoader("exampleProgram2.asm"))
+                }));
+
+        //
+        registerFrameListeners(new Node("Root",
+                new Node[]{
+                    new Node("Clock", new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent ae) {
+                            exampleFrame.setVisible(true);
+                            exampleFrame.requestFocus();
+                        }
+                    })}));
+
+        //
+        registerGeneralListeners(new Node("Root",
+                new Node[]{
+                    new Node("Example 1", (ActionListener) (ActionEvent ae) -> {
+                        logSystemCallPluginMessage("Example 1");
+                    }),
+                    new Node("Example SubFolder",
+                            new Node[]{
+                                new Node("Example 3", (ActionListener) (ActionEvent ae) -> {
+                                    logSystemCallPluginMessage("[Example SubFolder] Example 3");
+                                }),
+                                new Node("Example 4", (ActionListener) (ActionEvent ae) -> {
+                                    logSystemCallPluginMessage("[Example SubFolder] Example 4");
+                                })}),
+                    new Node("Example 2", (ActionListener) (ActionEvent ae) -> {
+                        logSystemCallPluginWarning("Example 2");
+                    })}));
     }
 
     @Override
-    public void init() {
+    public void onLoad() {
         //this can be used for any initiation after the constructor if needed
     }
 
+    @Override
+    public boolean onUnload() {
+        //nessisary code to unload the plugin
+
+        exampleFrame.dispose();
+        return true; //return false if there was an error
+    }
 }
 ```
 
 
-**NOTE:** the method 
-
-```java
-getSystemCallDataFromClass(Class classType)
-``` 
-will not work unless the JSON file has the same 
-name as the class AND is in the same package if you decide not to use this method the method 
-
-```java
-getSystemCallData(String path, Class classType)
-```
-and provide a internal path to the JSON file
 
 
 
@@ -82,69 +117,72 @@ in the event there is a conflict ONLY the conflicting SystemCalls will not be lo
 all other information provided does not effect the system call in any way but is only to let the user 
 know how the system call effects the system. if this information is wrong only the user will be confused
 
-```json
-[
-	{
-		"SYSTEM_CALL_NUMBER": 200,
-		"SYSTEM_CALL_NAME": "EXAMPLE_SET_HOURS",
-		"SYSTEM_CALL_DISCRIPTION": "sets the hours from $4.",
-		"REGISTERS_READ_FROM": [4],
-		"REGISTERS_WRITTEN_TO": [],
-		"PC_REG_READ_FROM": false,
-		"PC_REG_WRITTEN_TO": false,
-		"HIGH_REG_READ_FROM": false,
-		"HIGH_REG_WRITTEN_TO": false,
-		"LOW_REG_READ_FROM": false,
-		"LOW_REG_WRITTEN_TO": false,
-		"MEMORY_READ_FROM": false,
-		"MEMORY_WRITTEN_TO": false
-	},
-	{
-		"SYSTEM_CALL_NUMBER": 201,
-		"SYSTEM_CALL_NAME": "EXAMPLE_SET_MINS",
-		"SYSTEM_CALL_DISCRIPTION": "sets the mins from $4.",
-		"REGISTERS_READ_FROM": [4],
-		"REGISTERS_WRITTEN_TO": [],
-		"PC_REG_READ_FROM": false,
-		"PC_REG_WRITTEN_TO": false,
-		"HIGH_REG_READ_FROM": false,
-		"HIGH_REG_WRITTEN_TO": false,
-		"LOW_REG_READ_FROM": false,
-		"LOW_REG_WRITTEN_TO": false,
-		"MEMORY_READ_FROM": false,
-		"MEMORY_WRITTEN_TO": false
-	},
-	{
-		"SYSTEM_CALL_NUMBER": 202,
-		"SYSTEM_CALL_NAME": "EXAMPLE_READ_HOURS",
-		"SYSTEM_CALL_DISCRIPTION": "reads the hours slider and places the value into $2",
-		"REGISTERS_READ_FROM": [],
-		"REGISTERS_WRITTEN_TO": [2],
-		"PC_REG_READ_FROM": false,
-		"PC_REG_WRITTEN_TO": false,
-		"HIGH_REG_READ_FROM": false,
-		"HIGH_REG_WRITTEN_TO": false,
-		"LOW_REG_READ_FROM": false,
-		"LOW_REG_WRITTEN_TO": false,
-		"MEMORY_READ_FROM": false,
-		"MEMORY_WRITTEN_TO": false
-	},
-	{
-		"SYSTEM_CALL_NUMBER": 203,
-		"SYSTEM_CALL_NAME": "EXAMPLE_READ_MINS",
-		"SYSTEM_CALL_DISCRIPTION": "reads the mins slider and places the value into $2",
-		"REGISTERS_READ_FROM": [],
-		"REGISTERS_WRITTEN_TO": [2],
-		"PC_REG_READ_FROM": false,
-		"PC_REG_WRITTEN_TO": false,
-		"HIGH_REG_READ_FROM": false,
-		"HIGH_REG_WRITTEN_TO": false,
-		"LOW_REG_READ_FROM": false,
-		"LOW_REG_WRITTEN_TO": false,
-		"MEMORY_READ_FROM": false,
-		"MEMORY_WRITTEN_TO": false
-	}
-]
+**NOTE:** required fields are name, version, main, author, description, and system_calls 
+
+
+```yaml
+name: ExamplePlugin
+version: 1.1
+main: examplesystemcallplugin.ExampleSystemCallPlugin
+authors: [Parker TenBroeck]
+description: This is an example pluign
+system_calls:
+    EXAMPLE_SET_HOURS: 
+        SYSTEM_CALL_NUMBER: 200
+        SYSTEM_CALL_DISCRIPTION: sets the hours from $4.
+        REGISTERS_READ_FROM: [4]
+        REGISTERS_WRITTEN_TO: []
+        PC_REG_READ_FROM: false
+        PC_REG_WRITTEN_TO: false
+        HIGH_REG_READ_FROM: false
+        HIGH_REG_WRITTEN_TO: false
+        LOW_REG_READ_FROM: false
+        LOW_REG_WRITTEN_TO: false
+        MEMORY_READ_FROM: false
+        MEMORY_WRITTEN_TO: false
+                
+    EXAMPLE_SET_MINS: 
+        SYSTEM_CALL_NUMBER: 201
+        SYSTEM_CALL_DISCRIPTION: sets the mins from $4.
+        REGISTERS_READ_FROM: [4]
+        REGISTERS_WRITTEN_TO: []
+        PC_REG_READ_FROM: false
+        PC_REG_WRITTEN_TO: false
+        HIGH_REG_READ_FROM: false
+        HIGH_REG_WRITTEN_TO: false
+        LOW_REG_READ_FROM: false
+        LOW_REG_WRITTEN_TO: false
+        MEMORY_READ_FROM: false
+        MEMORY_WRITTEN_TO: false
+                
+                
+    EXAMPLE_READ_HOURS:
+        SYSTEM_CALL_NUMBER: 202
+        SYSTEM_CALL_DISCRIPTION: reads the hours slider and places the value into $2
+        REGISTERS_READ_FROM: []
+        REGISTERS_WRITTEN_TO: [2]
+        PC_REG_READ_FROM: false
+        PC_REG_WRITTEN_TO: false
+        HIGH_REG_READ_FROM: false
+        HIGH_REG_WRITTEN_TO: false
+        LOW_REG_READ_FROM: false
+        LOW_REG_WRITTEN_TO: false
+        MEMORY_READ_FROM: false
+        MEMORY_WRITTEN_TO: false
+                
+    EXAMPLE_READ_MINS: 
+        SYSTEM_CALL_NUMBER: 203
+        SYSTEM_CALL_DISCRIPTION: reads the mins slider and places the value into $2
+        REGISTERS_READ_FROM: []
+        REGISTERS_WRITTEN_TO: [2]
+        PC_REG_READ_FROM: false
+        PC_REG_WRITTEN_TO: false
+        HIGH_REG_READ_FROM: false
+        HIGH_REG_WRITTEN_TO: false
+        LOW_REG_READ_FROM: false
+        LOW_REG_WRITTEN_TO: false
+        MEMORY_READ_FROM: false
+        MEMORY_WRITTEN_TO: false
 ```
 
 
