@@ -7,9 +7,12 @@ On launch MIPS will check if any new versions are available if there are you wil
 Updating can be done in program by going to Options -> Update this will download and replace the old JAR file
 and launch the new version.
 
+## Plugins
 
-## System Call Plugins
-Custom Plugins can be written to add support for more System Calls
-more info on how to write a plugin can be found [here](https://github.com/ParkerTenBroeck/MIPS/wiki/SystemCall-Plugins)
+Plugins provide an easy way to allow for additional features to be added.
 
-**NOTE:** Updating to new versions may break old plugins
+### SystemCall Plugins
+SystemCall plugins allow for new SystemCalls to be added. This allows the program to communicate with the outside environment in user controlled ways 
+
+### Language Plugins
+Language Plugins define how the compiled machine code runs, How the assembly is compiled into machine code, Graphics components relating to the internal state of the processor, and also debugging tools. 
