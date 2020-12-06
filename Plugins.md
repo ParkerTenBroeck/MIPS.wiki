@@ -22,3 +22,8 @@ prefix: Example Plugin
 ```
 
 If the required data is not found the load will fail
+
+Supported types of plugins include SystemCall Plugins and Language Plugins(not implemented yet)
+
+[SystemCall Plugins](https://github.com/ParkerTenBroeck/MIPS/wiki/SystemCall-Plugins)
+[Language Plugins](https://www.youtube.com/watch?v=oHg5SJYRHA0)
